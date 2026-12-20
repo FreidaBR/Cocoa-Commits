@@ -1,0 +1,517 @@
+* {
+  box-sizing: border-box;
+}
+:root {
+  --paper: #fff8e7;
+  --pine: #315c48;
+  --red: #a63d40;
+  --gold: #d8af65;
+  --frost: #e3eff2;
+  --oak: #694730;
+  --ink: #203f35;
+  --display: Fraunces, Georgia, serif;
+  --pixel: 'Jersey 10', monospace;
+  --bar: 84px;
+  font:
+    700 16px/1.45 Nunito,
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+}
+[hidden] {
+  display: none !important;
+}
+button,
+select,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+button,
+a,
+summary,
+select {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+button {
+  background: none;
+  padding: 0;
+  border: 0;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+}
+:focus-visible {
+  outline: 3px solid #106aa0;
+  outline-offset: 4px;
+}
+main:focus {
+  outline: none;
+}
+svg {
+  width: 21px;
+  height: 21px;
+  flex-shrink: 0;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h1,
+h2,
+h3 {
+  font-family: var(--display);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+}
+h2 {
+  font-size: clamp(24px, 3vw, 37px);
+}
+.app {
+  position: relative;
+  min-height: 100dvh;
+  background: var(--paper);
+}
+main {
+  position: relative;
+  min-height: calc(100dvh - var(--bar));
+}
+header {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--bar);
+  padding: 0 3.6vw;
+  border-bottom: 1px solid #6d573c35;
+}
+.brand,
+nav,
+.link,
+.square,
+.line,
+.cta,
+.motto {
+  display: flex;
+  align-items: center;
+}
+.brand {
+  gap: 12px;
+  color: #204934;
+  font: 700 clamp(19px, 1.75vw, 30px)/1.05 var(--display);
+  letter-spacing: -0.04em;
+}
+.house {
+  width: 44px;
+  height: 46px;
+}
+nav {
+  gap: 14px;
+}
+.link {
+  gap: 8px;
+  padding: 10px;
+  font-weight: 800;
+}
+.link:hover,
+.brand:hover {
+  color: var(--red);
+}
+.square {
+  width: 43px;
+  height: 42px;
+  justify-content: center;
+  background: var(--paper);
+  border: 2px solid var(--pine);
+  box-shadow: 0 3px 0 var(--pine);
+  border-radius: 9px;
+  color: var(--pine);
+}
+.square:hover,
+.square[aria-pressed='true'] {
+  background: var(--pine);
+  color: var(--paper);
+  box-shadow: 0 3px var(--ink);
+}
+.square:active,
+.cta:active {
+  translate: 0 3px;
+}
+.line {
+  justify-content: space-between;
+  gap: 10px;
+}
+.home header,
+.town header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  border: none;
+}
+.town header {
+  background: var(--paper);
+  border-bottom: 2px solid var(--gold);
+}
+.home main,
+.town main {
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--frost);
+}
+.hero {
+  position: absolute;
+  text-align: center;
+  top: max(calc(var(--bar) + 2px), 12%);
+  left: 0;
+  width: 100%;
+  padding: 0 16px;
+  animation: appear 0.6s both;
+  pointer-events: none;
+}
+.motto {
+  color: #913237;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 800;
+  letter-spacing: 0.035em;
+  font-size: clamp(14px, 1.15vw, 20px);
+}
+.sprig {
+  width: 34px;
+  height: 25px;
+}
+.sprig:last-child {
+  transform: scaleX(-1);
+}
+.hero h1 {
+  font-size: min(5.25vw, 8.5vh);
+  letter-spacing: -0.052em;
+  line-height: 1.02;
+  color: #214b39;
+  margin: 1.5vh 0 1.8vh;
+  text-shadow: 0 3px #fff8e7;
+}
+.hero em {
+  color: var(--red);
+  font-style: normal;
+}
+.hero p {
+  font-size: clamp(15px, min(1.4vw, 2.4vh), 23px);
+  line-height: 1.4;
+  color: #294737;
+}
+.cta {
+  pointer-events: auto;
+  gap: 18px;
+  position: relative;
+  background: #b4383b;
+  color: var(--paper);
+  border: 3px solid #6e2630;
+  font: 400 clamp(24px, min(2.5vw, 4vh), 40px)/1 var(--pixel);
+  letter-spacing: 0.02em;
+  justify-content: center;
+  padding: 0.42em 1em;
+  margin: 2.8vh auto 0;
+  box-shadow:
+    0 5px #752230,
+    inset 0 0 0 2px #f4a868,
+    inset 0 -6px 0 #8e242e,
+    0 9px 0 #86603542;
+  border-radius: 9px;
+  transition: transform 0.2s;
+}
+.cta:hover {
+  transform: translateY(-3px);
+  background: #be423d;
+}
+.cta:hover svg {
+  translate: 4px 0;
+}
+.pending {
+  position: absolute;
+  bottom: 14%;
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-items: center;
+  color: var(--pine);
+  font: 400 28px var(--pixel);
+}
+.pending svg {
+  width: 60px;
+  height: 70px;
+}
+.forest {
+  display: flex;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+}
+.forest svg {
+  flex: 1;
+  width: 8vw;
+  height: 25vh;
+}
+.forest .house {
+  flex: 3;
+}
+dialog {
+  padding: 0;
+  max-width: min(94vw, 700px);
+  width: 100%;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #173f3577;
+}
+.directory {
+  background: var(--paper);
+  border: 3px solid var(--pine);
+  box-shadow:
+    inset 0 0 0 5px var(--paper),
+    inset 0 0 0 7px var(--gold);
+  padding: clamp(20px, 3vw, 36px);
+  animation: appear 0.3s both;
+}
+.shortcuts,
+.shortcuts a,
+.routes a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.light-mode {
+  border-top: 1px dashed #b79d75;
+  padding: 14px 0 0;
+  margin-top: 12px;
+  color: var(--red);
+  width: 100%;
+  text-align: left;
+}
+.light-mode:hover {
+  text-decoration: underline;
+}
+.shortcuts {
+  justify-content: space-between;
+  max-width: 410px;
+  margin: 25px 0;
+  color: var(--red);
+}
+.routes {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 0 22px;
+}
+.routes a {
+  padding: 16px 0;
+  border-top: 1px dashed #80532155;
+}
+.routes a:hover,
+.shortcuts a:hover {
+  color: var(--red);
+  text-decoration: underline;
+}
+.routes svg {
+  color: var(--red);
+  margin-right: 5px;
+}
+.routes small {
+  display: block;
+  color: var(--pine);
+}
+.lightweight {
+  padding: 18px;
+  max-width: 760px;
+  margin: auto;
+  overflow: auto;
+}
+.town .lightweight {
+  padding-top: calc(var(--bar) + 10px);
+  max-height: 100dvh;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@media (max-width: 990px) {
+  :root {
+    --bar: 72px;
+  }
+  .hero h1 {
+    font-size: min(6.45vw, 8vh);
+  }
+  .brand {
+    gap: 7px;
+  }
+  nav {
+    gap: 10px;
+  }
+  .link {
+    font-size: 14px;
+    padding: 4px;
+  }
+}
+@media (max-width: 740px) {
+  .link {
+    display: none;
+  }
+  .home .link {
+    display: flex;
+    font-size: 0;
+    gap: 0;
+  }
+  .brand span {
+    max-width: 153px;
+  }
+  .house {
+    width: 33px;
+    height: 38px;
+  }
+  .square {
+    width: 36px;
+    height: 36px;
+  }
+  .hero {
+    top: max(13%, 80px);
+  }
+  .hero h1 {
+    font-size: clamp(30px, 8.6vw, 52px);
+    text-wrap: balance;
+    line-height: 1.07;
+  }
+  .hero p {
+    max-width: 360px;
+    margin: auto;
+    font-size: 16px;
+    text-wrap: balance;
+  }
+  .motto {
+    font-size: 13px;
+    gap: 6px;
+    letter-spacing: 0;
+  }
+  .sprig {
+    width: 24px;
+  }
+  .wide {
+    display: none;
+  }
+  .cta {
+    padding: 0.45em 1em;
+    font-size: 27px;
+  }
+  .routes {
+    grid-template-columns: 1fr;
+  }
+  .routes a {
+    padding: 11px 0;
+  }
+  .shortcuts {
+    font-size: 14px;
+  }
+  .shortcuts svg {
+    width: 17px;
+  }
+}
+@media (max-height: 680px) {
+  :root {
+    --bar: 60px;
+  }
+  .hero {
+    top: 64px;
+  }
+  .hero h1 {
+    font-size: min(8vw, 7.5vh);
+  }
+  .hero p {
+    font-size: 14px;
+  }
+  .motto {
+    font-size: 13px;
+  }
+  .cta {
+    font-size: 24px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .motto {
+    display: none;
+  }
+  .hero {
+    top: 54px;
+  }
+  .hero p {
+    line-height: 1.12;
+    font-size: 13px;
+  }
+  .cta {
+    margin-top: 7px;
+    font-size: 21px;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  .house {
+    height: 32px;
+  }
+}
+@media (min-width: 741px) and (max-width: 990px) and (min-aspect-ratio: 11/10) {
+  .hero h1 {
+    font-size: 5.3vw;
+  }
+}
+@media (max-width: 350px) {
+  .brand {
+    font-size: 16px;
+  }
+  .brand span {
+    max-width: 120px;
+  }
+  .home nav {
+    gap: 7px;
+  }
+  .motto {
+    font-size: 12px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .motto {
+    display: flex;
+    position: absolute;
+    top: -31px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 11px;
+  }
+  .motto svg {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *:before,
+  *:after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
