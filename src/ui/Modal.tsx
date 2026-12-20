@@ -1,6 +1,7 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { X } from 'lucide-react'
-export function Preview({
+import { Status } from '../api/Commons'
+export function Modal({
   title,
   close,
   children,
@@ -20,21 +21,18 @@ export function Preview({
       aria-label={title}
       onCancel={close}
       onClick={(e) => {
-        if (e.target === node.current) close()
+        if (e.target === node.current || (e.target as Element).closest('a[href^="#"]')) close()
       }}
     >
       <div className="directory">
         <div className="line">
           <h2>{title}</h2>
-          <button className="square" aria-label="Close preview" onClick={close}>
+          <button className="square" aria-label="Close dialog" onClick={close}>
             <X />
           </button>
         </div>
+        <Status inDialog />
         {children}
-        <p className="notice">Preview only. Nothing is sent or saved.</p>
-        <button className="primary" onClick={close}>
-          Done
-        </button>
       </div>
     </dialog>
   )

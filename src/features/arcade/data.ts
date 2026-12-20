@@ -1,9 +1,5 @@
 export const games = [
-  [
-    'Snowball Challenge',
-    'Solo · Reflexes',
-    'Take aim at a row of moving targets before the snow melts.',
-  ],
+  ['Snowball Challenge', 'Solo · Reflexes', 'Take aim at a moving star before the snow melts.'],
   ['Gift Match', 'Solo · Memory', 'Find pairs of wrapped presents hidden behind the tiles.'],
   [
     'Christmas Trivia',

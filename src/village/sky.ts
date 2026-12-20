@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { random } from './blocks'
 // A pixel grid horizon generated from layered ridgelines, cloud tufts and pines.
-export function horizon() {
+export function horizon(night = false) {
   const c = document.createElement('canvas'),
     w = (c.width = 680),
     h = (c.height = 380)
@@ -47,6 +47,12 @@ export function horizon() {
         for (let r = 0; r < 4; r++) ctx.fillRect(i - r, y - k + 3 * r, 2 * r + 1, k + 6)
       }
     }
+  if (night) {
+    ctx.fillStyle = '#14284cde'
+    ctx.fillRect(0, 0, w, h)
+    ctx.fillStyle = '#fff1c5'
+    for (let i = 0; i < 90; i++) ctx.fillRect(Math.floor(rng() * w), Math.floor(rng() * 187), 2, 2)
+  }
   const texture = new T.CanvasTexture(c)
   texture.colorSpace = T.SRGBColorSpace
   texture.magFilter = T.NearestFilter

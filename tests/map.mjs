@@ -15,7 +15,7 @@ try {
       })
       await p.goto(base + '#map')
       await p.waitForSelector('.maplibregl-canvas')
-      await p.getByText('Demo pins show areas only', { exact: false }).waitFor({ timeout: 45000 })
+      await p.getByText('Locality pins are approximate', { exact: false }).waitFor({ timeout: 45000 })
       await snap(p, w + 'map', 2000)
       await p.getByPlaceholder('Find a locality').fill('MG Road')
       await p.getByPlaceholder('Find a locality').press('Enter')

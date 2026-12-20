@@ -1,0 +1,47 @@
+# Christmas Commons verification
+
+Checked on 20 December 2026 with Node 22.18, SQLite and installed Chrome under Playwright. The pilot runs as a single Node service. Browser tests used desktop and emulated touch screens. A checked item means that the capability is implemented in this build. Evidence identifies the portions exercised by automation. The final section lists checks still requiring an operator, an external service or a physical device.
+
+## Proposal checklist
+
+| Section | Result | Evidence and limits |
+| --- | --- | --- |
+| 1–4 · Purpose and access | ✓ One account connects the nine feature areas. Guests can browse. Adults can opt into participant, host, volunteer and donor roles. Reviewers are granted separately. | Registration, role checks, profile edits, logout, login and erasure in the API and browser suites. Age is self-declared. Social impact has not been measured. |
+| 5 · Village | ✓ Original code-drawn buildings, pixel avatar with coat choice, day and night, snowfall, music, keyboard and touch controls, guided and lightweight navigation, responsive rooms, account activity and notifications. | Both desktop and phone visited all rooms. Camera, building picking, outfit, day and night controls and lightweight mode passed. Music quality and screen-reader use need manual checks. |
+| 6 · Discovery | ✓ Public, private and virtual listings, free and paid pricing, host evidence, language, availability, accessibility, diet, distance and budget controls. Explanations use the six weighted factors with online normalization. | Ranking tests cover strict exclusions and online scores. Browser tests cover search, empty results, reset, recommendations, invitation and approval. |
+| 6 · Invitations and groups | ✓ Consent, approval, decline, capacity, cancellation, waitlist, compatible opt-in groups and restricted meeting or arrival instructions. | Two simultaneous final-seat approvals produce one success and one conflict. Duplicate requests do not reserve extra seats. Tests verify meeting and private address visibility and revocation. |
+| 7 · Church Finder | ✓ Public list and city pins, filters, confirmation age, source, attendance instructions, corrections, save, directions, manual sharing and invitations. | A simulated reviewed service was found in Kannada, saved and checked for a directions URL. No invented holiday times in the pilot. The public parish reference is labelled unconfirmed for Christmas. Real schedules need organizers. |
+| 8–9 · Paw Noël reporting | ✓ Approximate locality, observed time, species, condition, private description and optional photo, referral guidance, weather-aware priority, manual review and duplicate suggestions. | Live city weather returned. Tests cover absent weather, urgent referral, privacy, replay protection, candidate detection and manual merging. A welfare partner must validate priority weights and escalation procedures. |
+| 8–9 · Volunteer coordination | ✓ Volunteer opt-in, radius and skill filters, one primary claimant, helpers, proof, status history, escalation, cancellation, release, reopen and resolution. | Tests exercise competing claims, helper updates, authorized media, reopening, escalation, persistence and the complete resolved case. No automatic dispatch. |
+| 8–9 · Resources and support | ✓ Reviewed public shelters, water and food points, participating organizations, stock updates, in-kind pledges, withdrawal and receipt confirmation. | Resource approval, stock changes, pledge and delivery were tested. Stock is partner-maintained. Fundraising and payment processing are excluded pending separate approval. |
+| 10 · Comfort Check | ✓ Optional feelings stay in the current screen. Small, quiet and online options, opt-in groups, prompt cards, mute, replacement, withdrawal, blocking and reporting are available. | Browser buddy flow and icebreaker passed. API tests cover group limits, mute and restore and blocked relationships. There is no contact broadcast, passive emotion detection or direct messaging. |
+| 11 · Arcade | ✓ Snowball Challenge, Gift Match, Christmas Trivia, icebreakers and an opt-in Secret Santa draw with a shared budget and individually visible recipients. | Three games completed on a touch viewport. Tests verify personal scores and a three-person draw with no self-assignment. Trivia and prompts can be shared locally. Synchronized multiplayer is deferred. |
+| 12 · Voice assistant | ✓ User-activated speech, text alternatives, transcripts, read-aloud and mute, English, Hindi and Kannada command patterns and localized replies. Consequential actions remain in the relevant confirmation flow. | English, Hindi and Kannada text, unrecognized input and the microphone error path passed. Real acoustic input, installed voices and pronunciation remain device-dependent. No general-purpose translation, generative model or stored recording. |
+| 13 · Advent | ✓ Timezone-based December 1–24 unlocks, late access, personalized and offline options, replacement, skipping, private notes and photos, ornaments, recap and optional count-only sharing. | Calendar tests cover timezones and the 24-day cap. Browser tests cover replace, complete, skip and the tree. API tests cover locked days, media isolation and duplicate completion. The end-of-season native share sheet requires manual verification. |
+| 14 · Safety | ✓ Organizer evidence, independent review and expiry, visibility limits, contact acceptance, arrival and departure, optional timed in-app reminders, reports, suspension, audit, blocks, account deletion and retention. | Review, contact consent, check-in, report, suspension, expiry and deletion tests passed. No background checks, SMS, push service or emergency monitoring. |
+| 15 · Architecture | **Functional equivalents implemented. AWS integration outstanding.** Same-origin Node API, local accounts, SQLite and protected photos, OpenFreeMap, browser speech and Open-Meteo. | The production server and all tests ran locally. No AWS services, production domain, cloud accounts or hosting were provisioned. |
+| 16 · Data and APIs | ✓ Opaque IDs, authenticated commands, filtered reads, validation, transactions, replay receipts, private media and reviewer audit. | Temporary SQLite file reopened after activity. Negative tests cover cross-origin writes, privilege escalation, restricted photos and competing writes. Command routes differ from the proposal’s illustrative REST paths. |
+| 17 · Quality and evaluation | ✓ Pilot metrics for approved seats, group opt-ins, rounds, completions, case outcomes, merges and average response times. Test results below. | These are counts of retained records. No claims about measured community impact, large-scale performance or volunteer outcomes. |
+| 18 · Submission | ✓ Working application, [setup and architecture](README.md), isolated showcase, this checklist and [84-second walkthrough](Christmas-Commons-demo.mp4). | The silent video uses captioned screenshots of the real browser scenario, labelled demo records, a Kannada typed command and a dated Advent action. |
+
+## Repeatable acceptance checks
+
+| Check | Result on this build |
+| --- | --- |
+| `npm test` | 4 of 4 test groups passed. Includes API requests from independent signed-in users and a temporary file-backed database. |
+| `npm run build` | TypeScript and production Vite build passed. Vite reports large lazy-loaded Three.js and MapLibre chunks and ignored dependency directives. |
+| `npm run demo` | Passed production journey and generated the MP4. FFprobe measured 84 seconds. |
+| `npm run review` | Passed organizer submission, independent approval, meeting link control, reporting, suspension, seasonal skip and account changes. |
+| `npm run mobile` | Passed the three games, layout checks, microphone fallback, Hindi input, unsupported text, filtering and guest gating. |
+| `npm run check` | All eight rooms passed at 1366×768 and 390×844. Live map run received 34 desktop and 17 mobile vector-tile responses. |
+| `node tests/offline.mjs` | Blocked tile requests exposed the saved locality plot and working search. |
+| `node tests/layouts.mjs` and `node tests/tablet.mjs` | Captures succeeded for additional widths down to 320 px, tablet portrait and short landscape. Narrow and landscape samples were inspected visually. |
+| `npm audit --omit=dev` | Registry reported zero known runtime dependency vulnerabilities at test time. This is a dependency check only. |
+
+## Before a public launch
+
+- [ ] Confirm real hosts, schedules, contact details, stock, evidence-handling rules and referral protocols with responsible organizations. Assign independent reviewers and define response coverage.
+- [ ] Test microphone permission, actual speech and voice quality in each language, native sharing, directions, music, keyboard and screen-reader access on target phones and browsers.
+- [ ] Select a deployment environment, configure HTTPS and exact origin, persistent encrypted storage, restricted backups, restoration, rate limits and monitoring. Confirm provider terms. Review age controls, account recovery and retention with the operator.
+- [ ] If the proposed AWS stack is required, configure and test the managed identity, API, database, media, location and language services. This repository has no AWS credentials or provisioned resources.
+- [ ] Load-test before expanding beyond the single-instance pilot. Live multiplayer, further languages, advanced forecasts and approved payment services remain roadmap enhancements.

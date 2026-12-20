@@ -1,8 +1,9 @@
-import type { Map } from 'maplibre-gl'
-import { areas } from './areas'
-import { demos } from '../data/markers'
+import type { MapItem } from './listings'
+import type { Map, GeoJSONSource } from 'maplibre-gl'
 
-function pin({ color, glyph }: (typeof demos)[number]) {
+import { categories } from '../data/markers'
+
+function pin({ color, glyph }: (typeof categories)[number]) {
   const c = document.createElement('canvas')
   c.width = 72
   c.height = 92
@@ -22,7 +23,7 @@ function pin({ color, glyph }: (typeof demos)[number]) {
   )
   return ctx.getImageData(0, 0, 72, 92)
 }
-export function mountLayers(map: Map, show: (i: number) => void, active: boolean[]) {
+export function mountLayers(map: Map, show: (id: string) => void, active: boolean[]) {
   for (const layer of map.getStyle().layers) {
     if (layer.type === 'fill' && layer['source-layer'] === 'water')
       map.setPaintProperty(layer.id, 'fill-color', '#a2d6e4')
@@ -42,22 +43,21 @@ export function mountLayers(map: Map, show: (i: number) => void, active: boolean
       ])
     }
   }
-  demos.forEach((m, i) => {
-    const id = 'demo-' + m.id
+  categories.forEach((m, i) => {
+    const id = 'listing-' + m.id
     map.addImage(id, pin(m), { pixelRatio: 2 })
     map.addSource(id, {
       type: 'geojson',
       data: {
-        type: 'Feature',
-        properties: { demo: true },
-        geometry: { type: 'Point', coordinates: areas[m.area] },
+        type: 'FeatureCollection',
+        features: [],
       },
     })
     map.addLayer({
       id,
       type: 'symbol',
       source: id,
-      maxzoom: 14,
+
       layout: {
         'icon-image': id,
         'icon-anchor': 'bottom',
@@ -65,8 +65,26 @@ export function mountLayers(map: Map, show: (i: number) => void, active: boolean
         visibility: active[i] ? 'visible' : 'none',
       },
     })
-    map.on('click', id, () => show(i))
+    map.on('click', id, (e) => {
+      const selected = e.features?.[0]?.properties?.id
+      if (selected) show(selected)
+    })
     map.on('mouseenter', id, () => (map.getCanvas().style.cursor = 'pointer'))
     map.on('mouseleave', id, () => (map.getCanvas().style.cursor = ''))
   })
+}
+export function updatePins(map: Map, pins: MapItem[]) {
+  for (const layer of categories) {
+    const source = map.getSource('listing-' + layer.id) as GeoJSONSource | undefined
+    source?.setData({
+      type: 'FeatureCollection',
+      features: pins
+        .filter((p) => p.layer === layer.id)
+        .map((p) => ({
+          type: 'Feature',
+          properties: { id: p.id },
+          geometry: { type: 'Point', coordinates: p.point },
+        })),
+    })
+  }
 }

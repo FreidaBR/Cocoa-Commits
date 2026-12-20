@@ -6,6 +6,9 @@ import '@fontsource/nunito/latin-700.css'
 import '@fontsource/nunito/latin-800.css'
 import '@fontsource/jersey-10/latin-400.css'
 import './layouts/base.css'
+import './layouts/live.css'
+import { Commons, Status, useCommons } from './api/Commons'
+import { Account, coats } from './ui/Account'
 import { Pixel } from './assets/Pixel'
 import { Menu, Directory } from './ui/Menu'
 import { bells } from './ui/audio'
@@ -18,6 +21,7 @@ function route() {
   return location.hash.slice(1).split('?')[0] || 'home'
 }
 function App() {
+  const { me, act } = useCommons()
   const [page, show] = useState(route)
   const [sound, toggleSound] = useState(false),
     [menu, toggleMenu] = useState(false)
@@ -76,6 +80,7 @@ function App() {
               Bengaluru map
             </a>
           )}
+          <Account />
           <button
             className="square"
             onClick={() => toggleSound(!sound)}
@@ -106,8 +111,14 @@ function App() {
           >
             <Village
               home={home}
-              outfit={coat}
-              setOutfit={setCoat}
+              outfit={me ? coats[me.coat as keyof typeof coats] : coat}
+              setOutfit={(c) => {
+                setCoat(c)
+                if (me)
+                  void act('coat', {
+                    coat: Object.keys(coats).find((k) => coats[k as keyof typeof coats] === c),
+                  })
+              }}
               open={() => toggleMenu(true)}
               fallback={() => setLite(true)}
             />
@@ -131,6 +142,7 @@ function App() {
           guide
         ) : null}
       </main>
+      <Status />
       {menu && (
         <Menu
           close={() => toggleMenu(false)}
@@ -144,4 +156,8 @@ function App() {
     </div>
   )
 }
-createRoot(document.getElementById('root')!).render(<App />)
+createRoot(document.getElementById('root')!).render(
+  <Commons>
+    <App />
+  </Commons>,
+)

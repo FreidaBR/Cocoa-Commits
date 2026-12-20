@@ -1,7 +1,7 @@
 ﻿import { chromium } from 'playwright'
 import fs from 'node:fs'
 fs.mkdirSync('.test', { recursive: true })
-export const base = process.env.BASE_URL || 'http://127.0.0.1:5184/'
+export const base = process.env.BASE_URL || 'http://127.0.0.1:5192/'
 export const launch = () =>
   chromium.launch({ channel: 'chrome', args: ['--enable-unsafe-swiftshader'] })
 export async function open(browser, width, height) {

@@ -11,6 +11,7 @@ import Advent from '../features/advent'
 import Voice from '../features/voice'
 import Safety from '../features/safety'
 import './room.css'
+import { useCommons } from '../api/Commons'
 const Stage = lazy(() => import('../village/RoomScene'))
 const pages = {
   table: Table,
@@ -24,6 +25,7 @@ const pages = {
 }
 export default function Room({ place, lite }: { place: Place; lite: boolean }) {
   const [selection, choose] = useState(0)
+  const { me, account, loading } = useCommons()
   const Page = pages[place.id]
   return (
     <article className={'room ' + place.id}>
@@ -37,7 +39,9 @@ export default function Room({ place, lite }: { place: Place; lite: boolean }) {
           <a href="#village">
             <ArrowLeft /> Village
           </a>
-          <span>Preview only</span>
+          <button onClick={account}>
+            <span>{loading ? 'Connecting…' : me ? 'My activity' : 'Sign in'}</span>
+          </button>
         </div>
         <div className="reading">
           <div className="chapter">

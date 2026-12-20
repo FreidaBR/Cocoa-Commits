@@ -49,7 +49,8 @@ export default function Village(props: Props) {
     ctrl.minDistance = 10
     ctrl.maxDistance = 132
     ctrl.maxTargetRadius = 17
-    const sky = horizon()
+    const sky = horizon(),
+      stars = horizon(true)
     scene.background = sky
     const fog = new T.Fog(0xfff3dd, 31, 85)
     scene.fog = fog
@@ -210,8 +211,12 @@ export default function Village(props: Props) {
       light.position.z = 21 + 21 * (1 - f)
       light.target.position.z = 21 * (1 - f)
       glow += ((evening && !home ? 1 : 0) - glow) * Math.min(1, dt * 4)
+      scene.background = glow > 0.55 ? stars : sky
       light.color.set(0xffeed4).lerp(new T.Color(0xffad64), glow)
-      fill.intensity = 1.88 - glow * 0.68
+      fill.intensity = 1.88 - glow * 1.02
+      light.intensity = 1.98 - glow * 1.4
+      fill.color.set(0xf3f9ff).lerp(new T.Color(0x97b6ec), glow)
+      fog.color.set(0xfff3dd).lerp(new T.Color(0x405876), glow)
       light.position.y = 36 - 18 * glow
       camera.updateMatrixWorld()
       falling(t, dt)
@@ -241,6 +246,7 @@ export default function Village(props: Props) {
       window.removeEventListener('keydown', walk)
       ctrl.dispose()
       village.hits.forEach(dispose)
+      ;(scene.background === sky ? stars : sky).dispose()
       v.destroy()
     }
   }, [])
@@ -278,7 +284,7 @@ export default function Village(props: Props) {
             </button>
             <button
               className="square"
-              title="Toggle golden hour"
+              title="Toggle day and night"
               aria-pressed={evening}
               onClick={() => setEvening(!evening)}
             >

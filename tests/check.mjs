@@ -34,6 +34,9 @@ try {
       await p.getByTitle('Honey').click()
       await p.getByText('Outfit', { exact: true }).click()
       await p.keyboard.press('a')
+      await p.getByTitle('Toggle day and night').click()
+      assert.equal(await p.getByTitle('Toggle day and night').getAttribute('aria-pressed'), 'true')
+      await p.getByTitle('Toggle day and night').click()
       await p.getByTitle('Zoom in').click()
       await p.getByTitle('Reset camera').click()
       await p.waitForTimeout(600)
@@ -49,17 +52,23 @@ try {
           id + ' too wide',
         )
         if (id === 'table') {
-          await p.getByText('Request a seat').click()
-          await p.getByRole('button', { name: 'Done' }).click()
+          await p.getByText('Host a gathering').click()
+          await p.getByText('Create an account').waitFor()
+          await p.getByLabel('Close dialog').click()
         }
         if (id === 'advent') {
           assert.equal(await p.locator('.calendar button').count(), 24)
           await p.getByLabel('December 24', { exact: true }).click()
-          await p.getByRole('button', { name: 'Done' }).click()
+          await p.getByText('Create an account').waitFor()
+          await p.getByLabel('Close dialog').click()
         }
         if (id === 'arcade') await p.locator('.games button').last().click()
         if (id === 'paws') await p.getByText('Volunteer', { exact: true }).click()
-        if (id === 'voice') await p.getByText('Voice preview').click()
+        if (id === 'voice') {
+          await p.getByLabel('Ask Pip').fill('Find a church')
+          await p.getByLabel('Ask Pip').press('Enter')
+          await p.locator('.chat a').waitFor()
+        }
         await p.getByLabel('Look right').click()
         await p.locator('.back a').click()
         await p.waitForURL('**/#village')

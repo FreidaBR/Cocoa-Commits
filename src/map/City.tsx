@@ -1,11 +1,13 @@
+import { useCommons } from '../api/Commons'
+import { listings } from './listings'
 import { useEffect, useRef, useState } from 'react'
 import * as gl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import worker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { Layers, LocateFixed, RotateCcw, Search, X, MapPin } from 'lucide-react'
 import { areas } from './areas'
-import { demos, popular } from '../data/markers'
-import { mountLayers } from './mapLayers'
+import { categories, popular } from '../data/markers'
+import { mountLayers, updatePins } from './mapLayers'
 import Localities from './Localities'
 import './city.css'
 
@@ -21,8 +23,8 @@ export default function City() {
     [tilt, mode] = useState(false)
   const [open, expand] = useState(false),
     [layers, legend] = useState(false),
-    [selected, show] = useState(-1)
-  const [active, toggle] = useState(() => demos.map(() => true))
+    [selected, show] = useState('')
+  const [active, toggle] = useState(() => categories.map(() => true))
   const visible = useRef(active)
   visible.current = active
   const matches = query.trim()
@@ -58,14 +60,14 @@ export default function City() {
     mode(false)
     expand(false)
     legend(false)
-    show(-1)
+    show('')
   }
   function focus(name: string) {
     const center = locations[name]
     if (!center) return
     set(name)
     expand(false)
-    show(-1)
+    show('')
     legend(false)
     ref.current?.flyTo({ center, zoom: 16, pitch: tilt ? 53 : 0, duration: 1350 })
   }
@@ -133,7 +135,12 @@ export default function City() {
       m.remove()
     }
   }, [])
-  const example = demos[selected]
+  const state = useCommons()
+  const pins = listings(state)
+  useEffect(() => {
+    if (ready && ref.current) updatePins(ref.current, listings(state))
+  }, [ready, state.events, state.resources])
+  const selectedPin = pins.find((p) => p.id === selected)
   return (
     <section className="city">
       <div className="geo" aria-label="Bengaluru city map" ref={node} />
@@ -142,7 +149,7 @@ export default function City() {
           <Localities name={query} />
         ) : (
           <div className="cityloading" role="status">
-            Loading Bengaluru?
+            Loading Bengaluru…
           </div>
         ))}
       <div className="atlas">
@@ -174,7 +181,7 @@ export default function City() {
             onFocus={() => {
               expand(true)
               legend(false)
-              show(-1)
+              show('')
             }}
           />
           {open && (
@@ -210,7 +217,7 @@ export default function City() {
                 aria-expanded={layers}
                 onClick={() => {
                   legend(!layers)
-                  show(-1)
+                  show('')
                 }}
               >
                 <Layers />
@@ -234,10 +241,10 @@ export default function City() {
                 {tilt ? '2D' : '3D'}
               </button>
             </div>
-            {ready && <small>Demo pins show areas only, not real listings.</small>}
+            {ready && <small>Locality pins are approximate. Check the source before visiting.</small>}
             {layers && (
               <div className="legend">
-                {demos.map((d, i) => (
+                {categories.map((d, i) => (
                   <label key={d.id}>
                     <input
                       type="checkbox"
@@ -245,7 +252,7 @@ export default function City() {
                       onChange={() => {
                         const next = active.map((v, j) => (j === i ? !v : v))
                         toggle(next)
-                        const id = 'demo-' + d.id
+                        const id = 'listing-' + d.id
                         if (ref.current?.getLayer(id))
                           ref.current.setLayoutProperty(id, 'visibility', next[i] ? 'visible' : 'none')
                       }}
@@ -254,20 +261,40 @@ export default function City() {
                     {d.title}
                   </label>
                 ))}
+                {pins
+                  .filter((p) => active[categories.findIndex((layer) => layer.id === p.layer)])
+                  .map((p) => (
+                    <button
+                      key={p.id}
+                      className="text"
+                      onClick={() => {
+                        show(p.id)
+                        legend(false)
+                        ref.current?.flyTo({ center: p.point, zoom: 14 })
+                      }}
+                    >
+                      {p.title}
+                    </button>
+                  ))}
               </div>
             )}
-            {example && (
+            {selectedPin && (
               <div className="mapExample">
                 <div className="line">
-                  <strong>{example.title} · Demo</strong>
-                  <button aria-label="Close example" onClick={() => show(-1)}>
+                  <strong>{selectedPin.title}</strong>
+                  <button aria-label="Close details" onClick={() => show('')}>
                     <X />
                   </button>
                 </div>
-                <p>{example.area} area · No confirmed location.</p>
-                <button className="small" onClick={() => focus(example.area)}>
-                  Explore this area →
-                </button>
+                <p>{selectedPin.note}</p>
+                <a
+                  className="text"
+                  href={selectedPin.href}
+                  target={selectedPin.href.startsWith('https:') ? '_blank' : undefined}
+                  rel="noreferrer"
+                >
+                  Open details →
+                </a>
               </div>
             )}
           </>
