@@ -1,4 +1,4 @@
-// Each layer contains reviewed public records only.
+// Public place references and approved listings use the same five map layers.
 export const categories = [
   {
     id: 'celebrations',
@@ -35,7 +35,7 @@ export const categories = [
     color: '#963458',
     glyph: ['..x..', '.x.x.', 'xxxxx', 'xxxxx', '.xxx.'],
   },
-]
+] as const
 export const popular = [
   'Koramangala',
   'Whitefield',

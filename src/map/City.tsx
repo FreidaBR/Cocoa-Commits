@@ -1,19 +1,35 @@
 import { useCommons } from '../api/Commons'
-import { listings } from './listings'
-import { useEffect, useRef, useState } from 'react'
+import { listings, type MapItem } from './listings'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import * as gl from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
 import worker from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url'
 import { Layers, LocateFixed, RotateCcw, Search, X, MapPin } from 'lucide-react'
 import { areas } from './areas'
 import { categories, popular } from '../data/markers'
-import { mountLayers, updatePins } from './mapLayers'
+import { mountLayers, updatePins, mapOffset } from './mapLayers'
 import Localities from './Localities'
 import './city.css'
 
 gl.setWorkerUrl(worker)
 const locations = { ...areas, 'MG Road': [77.607, 12.975] } as typeof areas
-const normalized = (s: string) => s.toLowerCase().replaceAll(' ', '')
+const normalized = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}]/gu, '')
+const layerDetails = new Map(categories.map((c) => [c.id, c]))
+function PlaceList({ items, choose }: { items: MapItem[]; choose: (p: MapItem) => void }) {
+  return (
+    <div className="placeList">
+      {items.map((p) => (
+        <button key={p.id} onClick={() => choose(p)}>
+          <MapPin style={{ color: layerDetails.get(p.layer)?.color }} />
+          <span>
+            {p.title}
+            <small>{p.area}</small>
+          </span>
+        </button>
+      ))}
+    </div>
+  )
+}
 export default function City() {
   const node = useRef<HTMLDivElement>(null),
     ref = useRef<gl.Map | null>(null)
@@ -23,16 +39,32 @@ export default function City() {
     [tilt, mode] = useState(false)
   const [open, expand] = useState(false),
     [layers, legend] = useState(false),
-    [selected, show] = useState('')
+    [selected, show] = useState<string[]>([])
   const [active, toggle] = useState(() => categories.map(() => true))
-  const visible = useRef(active)
-  visible.current = active
+  const { events, resources } = useCommons()
+  const pins = useMemo(() => listings({ events, resources }), [events, resources])
+  const visible = useMemo(
+    () => pins.filter((p) => active[categories.findIndex((c) => c.id === p.layer)]),
+    [pins, active],
+  )
+  const selection = visible.filter((p) => selected.includes(p.id))
+  const selectedPin = selection.length === 1 ? selection[0] : null
+  const term = normalized(query)
+  const places = term
+    ? visible
+        .filter((p) =>
+          normalized(p.title + ' ' + p.area + ' ' + layerDetails.get(p.layer)?.title).includes(term),
+        )
+        .sort(
+          (a, b) =>
+            Number(normalized(b.title).startsWith(term)) - Number(normalized(a.title).startsWith(term)),
+        )
+        .slice(0, 8)
+    : []
   const matches = query.trim()
     ? Object.keys(locations)
-        .filter((n) => normalized(n).includes(normalized(query)))
-        .sort(
-          (a, b) => normalized(a).indexOf(normalized(query)) - normalized(b).indexOf(normalized(query)),
-        )
+        .filter((n) => normalized(n).includes(term))
+        .sort((a, b) => normalized(a).indexOf(term) - normalized(b).indexOf(term))
         .slice(0, 8)
     : popular
   function reset(animate = true) {
@@ -57,19 +89,33 @@ export default function City() {
       },
     )
     set('')
+    toggle(categories.map(() => true))
     mode(false)
     expand(false)
     legend(false)
-    show('')
+    show([])
+  }
+  function choose(place: MapItem) {
+    set('')
+    show([place.id])
+    expand(false)
+    legend(false)
+    if (ready)
+      ref.current?.flyTo({
+        center: place.point,
+        zoom: Math.max(ref.current.getZoom(), place.source ? 13 : 14),
+        offset: mapOffset(),
+        duration: 850,
+      })
   }
   function focus(name: string) {
     const center = locations[name]
     if (!center) return
     set(name)
     expand(false)
-    show('')
+    show([])
     legend(false)
-    ref.current?.flyTo({ center, zoom: 16, pitch: tilt ? 53 : 0, duration: 1350 })
+    ref.current?.flyTo({ center, zoom: 16, offset: mapOffset(), pitch: tilt ? 53 : 0, duration: 1350 })
   }
   useEffect(() => {
     let m: gl.Map
@@ -114,15 +160,11 @@ export default function City() {
       warn('')
       if (mounted) return
       mounted = true
-      mountLayers(
-        m,
-        (i) => {
-          show(i)
-          legend(false)
-          expand(false)
-        },
-        visible.current,
-      )
+      mountLayers(m, (i) => {
+        show(i)
+        legend(false)
+        expand(false)
+      })
     }
     m.on('load', onReady)
     // A slow source may deliver usable tiles only after the initial load.
@@ -135,14 +177,11 @@ export default function City() {
       m.remove()
     }
   }, [])
-  const state = useCommons()
-  const pins = listings(state)
   useEffect(() => {
-    if (ready && ref.current) updatePins(ref.current, listings(state))
-  }, [ready, state.events, state.resources])
-  const selectedPin = pins.find((p) => p.id === selected)
+    if (ready && ref.current) updatePins(ref.current, visible)
+  }, [ready, visible])
   return (
-    <section className="city">
+    <section className="city" aria-busy={!ready && !error}>
       <div className="geo" aria-label="Bengaluru city map" ref={node} />
       {!ready &&
         (error ? (
@@ -163,13 +202,19 @@ export default function City() {
           role="search"
           onSubmit={(e) => {
             e.preventDefault()
-            if (matches.length) focus(matches[0])
+            if (
+              places.length &&
+              (!matches.length ||
+                (normalized(places[0].title).startsWith(term) && normalized(matches[0]) !== term))
+            )
+              choose(places[0])
+            else if (matches.length) focus(matches[0])
           }}
         >
           <Search />
           <input
-            aria-label="Find a locality"
-            placeholder="Find a locality"
+            aria-label="Find a locality or place"
+            placeholder="Find a locality or place"
             value={query}
             onChange={(e) => {
               set(e.target.value)
@@ -181,7 +226,7 @@ export default function City() {
             onFocus={() => {
               expand(true)
               legend(false)
-              show('')
+              show([])
             }}
           />
           {open && (
@@ -192,18 +237,22 @@ export default function City() {
         </form>
         {open ? (
           <div className="results">
+            <PlaceList items={places} choose={choose} />
             {matches.map((n) => (
               <button key={n} onClick={() => focus(n)}>
                 <MapPin />
                 {n}
               </button>
             ))}
-            {matches.length === 0 && <p>No match in the locality index.</p>}
+            {matches.length === 0 && places.length === 0 && (
+              <p>No matching places or localities. Check the spelling or reset the layers.</p>
+            )}
           </div>
         ) : (
           <>
-            <div className="line mapActions" hidden={!ready && !!error}>
+            <div className="line mapActions">
               <button
+                hidden={!ready && !!error}
                 title="Recenter on Bengaluru"
                 onClick={() => {
                   ref.current?.easeTo({ center: areas.Bengaluru })
@@ -217,13 +266,14 @@ export default function City() {
                 aria-expanded={layers}
                 onClick={() => {
                   legend(!layers)
-                  show('')
+                  show([])
                 }}
               >
                 <Layers />
                 Layers
               </button>
               <button
+                hidden={!ready && !!error}
                 className="tilt"
                 title={tilt ? 'Switch to 2D' : 'Switch to 3D'}
                 onClick={() => {
@@ -241,60 +291,86 @@ export default function City() {
                 {tilt ? '2D' : '3D'}
               </button>
             </div>
-            {ready && <small>Locality pins are approximate. Check the source before visiting.</small>}
+            <small className="mapSummary" aria-live="polite">
+              <b>
+                {visible.length} {visible.length === 1 ? 'place' : 'places'}
+              </b>{' '}
+              · Locality pins are approximate. Check the source before visiting.
+            </small>
             {layers && (
               <div className="legend">
                 {categories.map((d, i) => (
                   <label key={d.id}>
                     <input
                       type="checkbox"
+                      aria-label={d.title}
                       checked={active[i]}
                       onChange={() => {
                         const next = active.map((v, j) => (j === i ? !v : v))
                         toggle(next)
-                        const id = 'listing-' + d.id
-                        if (ref.current?.getLayer(id))
-                          ref.current.setLayoutProperty(id, 'visibility', next[i] ? 'visible' : 'none')
                       }}
                     />
                     <span style={{ color: d.color }}>◆</span>
                     {d.title}
+                    <b className="layerCount">{pins.filter((p) => p.layer === d.id).length}</b>
                   </label>
                 ))}
-                {pins
-                  .filter((p) => active[categories.findIndex((layer) => layer.id === p.layer)])
-                  .map((p) => (
-                    <button
-                      key={p.id}
-                      className="text"
-                      onClick={() => {
-                        show(p.id)
-                        legend(false)
-                        ref.current?.flyTo({ center: p.point, zoom: 14 })
-                      }}
-                    >
-                      {p.title}
-                    </button>
-                  ))}
+                <PlaceList items={visible} choose={choose} />
+              </div>
+            )}
+            {selection.length > 1 && (
+              <div className="mapExample">
+                <div className="line">
+                  <strong>{selection.length} places nearby</strong>
+                  <button aria-label="Close details" onClick={() => show([])}>
+                    <X />
+                  </button>
+                </div>
+                <PlaceList items={selection} choose={choose} />
               </div>
             )}
             {selectedPin && (
               <div className="mapExample">
                 <div className="line">
                   <strong>{selectedPin.title}</strong>
-                  <button aria-label="Close details" onClick={() => show('')}>
+                  <button aria-label="Close details" onClick={() => show([])}>
                     <X />
                   </button>
                 </div>
+                <small>
+                  {selectedPin.area} · {selectedPin.source ? 'Directory' : 'Listing'}
+                </small>
                 <p>{selectedPin.note}</p>
-                <a
-                  className="text"
-                  href={selectedPin.href}
-                  target={selectedPin.href.startsWith('https:') ? '_blank' : undefined}
-                  rel="noreferrer"
-                >
-                  Open details →
-                </a>
+                <div className="actions">
+                  <a
+                    className="text"
+                    href={selectedPin.href}
+                    target={selectedPin.href.startsWith('https:') ? '_blank' : undefined}
+                    rel="noreferrer"
+                  >
+                    {selectedPin.href.startsWith('https:') ? 'View source ↗' : 'Open details →'}
+                  </a>
+                  {selectedPin.source && selectedPin.source !== selectedPin.href && (
+                    <a className="text" href={selectedPin.source} target="_blank" rel="noreferrer">
+                      View source ↗
+                    </a>
+                  )}
+                  {selectedPin.source && (
+                    <a
+                      className="text"
+                      href={
+                        'https://www.google.com/maps/search/?api=1&query=' +
+                        encodeURIComponent(
+                          selectedPin.title.split(' • ')[0] + ', ' + selectedPin.area + ', Bengaluru',
+                        )
+                      }
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      Find on Maps ↗
+                    </a>
+                  )}
+                </div>
               </div>
             )}
           </>

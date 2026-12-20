@@ -1,53 +1,44 @@
 import type { State } from '../api/contracts'
 import { areas } from './areas'
-import { rescue } from '../features/paws/data'
-import { parish } from '../features/church/data'
+import { categories } from '../data/markers'
+import { directory } from './mapDirectory'
+
+export type Layer = (typeof categories)[number]['id']
 export interface MapItem {
   id: string
-  layer: string
+  layer: Layer
   point: [number, number]
   title: string
+  area: string
   note: string
   href: string
+  source?: string
 }
-export function listings(s: State) {
-  const pins: MapItem[] = [
-    {
-      id: 'stmarks',
-      layer: 'churches',
-      point: [77.607, 12.975],
-      title: parish.name,
-      note: 'MG Road area · Verify times with parish',
-      href: '#church',
-    },
-    {
-      id: 'cupa',
-      layer: 'shelters',
-      point: areas.Hebbal,
-      title: rescue.name,
-      note: 'Hebbal area · Contact before visiting',
-      href: rescue.url,
-    },
-  ]
-  for (const e of s.events) {
+
+// The directory is read-only. Only records returned by the API can take bookings or pledges.
+export function listings({ events, resources }: Pick<State, 'events' | 'resources'>) {
+  const pins: MapItem[] = [...directory]
+  for (const e of events) {
     if (!e.active || e.venue !== 'Public') continue
     pins.push({
       id: e.id,
       layer: e.church ? 'churches' : e.kind === 'Community' ? 'community' : 'celebrations',
       point: e.point || areas[e.area],
       title: e.title,
-      note: e.area + (e.point ? ' · Organizer pin' : ' · Locality only'),
+      area: e.area,
+      note: e.point ? 'Organizer pin' : 'Locality only',
       href: '#' + (e.church ? 'church' : 'table') + '?event=' + e.id,
     })
   }
-  for (const r of s.resources) {
+  for (const r of resources) {
     if (r.status !== 'approved') continue
     pins.push({
       id: r.id,
       layer: ['Feeding station', 'Water point'].includes(r.kind) ? 'feeding' : 'shelters',
       point: r.point || areas[r.area],
       title: r.title,
-      note: r.kind + ' · ' + r.area + (r.point ? '' : ' · Locality only'),
+      area: r.area,
+      note: r.kind + (r.point ? '' : ' · Locality only'),
       href: r.source,
     })
   }

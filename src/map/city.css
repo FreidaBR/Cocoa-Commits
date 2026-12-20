@@ -161,3 +161,75 @@
     bottom: 8px;
   }
 }
+
+.atlas {
+  overflow-wrap: anywhere;
+  overscroll-behavior: contain;
+}
+.atlas .mapSummary b {
+  color: var(--pine);
+}
+.atlas .layerCount {
+  margin-left: auto;
+  color: var(--pine);
+  font-variant-numeric: tabular-nums;
+  font-size: 14px;
+}
+.atlas .placeList {
+  display: grid;
+  max-height: clamp(120px, 29dvh, 320px);
+  overflow-y: auto;
+  margin-top: 6px;
+  border-top: 1px solid var(--gold);
+  scrollbar-color: var(--gold) var(--paper);
+  scrollbar-width: thin;
+}
+.placeList button {
+  width: 100%;
+  text-align: left;
+  line-height: 1.25;
+  font-size: 15px;
+  color: var(--red);
+  padding: 9px 6px 9px 0;
+  border-bottom: 1px dashed #e3c9a2;
+}
+.atlas .placeList button:hover,
+.atlas .placeList button:focus-visible {
+  background: #f6ebd3;
+  text-decoration: none;
+  outline-offset: -3px;
+}
+.atlas .placeList small {
+  margin-top: 2px;
+  font-weight: 700;
+  color: #63523e;
+}
+.mapExample .actions {
+  margin-top: 9px;
+}
+.mapExample .text {
+  font-size: 14px;
+}
+.mapExample .line {
+  align-items: flex-start;
+  gap: 10px;
+}
+.mapExample .line button {
+  min-height: 24px;
+  min-width: 24px;
+  justify-content: center;
+}
+.results .placeList:empty {
+  display: none;
+}
+@media (max-width: 740px) {
+  .atlas .placeList {
+    max-height: 21dvh;
+  }
+  .atlas .legend label {
+    padding: 4px 0;
+  }
+  .atlas .mapSummary {
+    font-size: 12px;
+  }
+}

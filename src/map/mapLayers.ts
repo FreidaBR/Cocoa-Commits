@@ -23,7 +23,7 @@ function pin({ color, glyph }: (typeof categories)[number]) {
   )
   return ctx.getImageData(0, 0, 72, 92)
 }
-export function mountLayers(map: Map, show: (id: string) => void, active: boolean[]) {
+export function mountLayers(map: Map, show: (ids: string[]) => void) {
   for (const layer of map.getStyle().layers) {
     if (layer.type === 'fill' && layer['source-layer'] === 'water')
       map.setPaintProperty(layer.id, 'fill-color', '#a2d6e4')
@@ -43,48 +43,102 @@ export function mountLayers(map: Map, show: (id: string) => void, active: boolea
       ])
     }
   }
-  categories.forEach((m, i) => {
-    const id = 'listing-' + m.id
-    map.addImage(id, pin(m), { pixelRatio: 2 })
-    map.addSource(id, {
-      type: 'geojson',
-      data: {
-        type: 'FeatureCollection',
-        features: [],
-      },
-    })
-    map.addLayer({
-      id,
-      type: 'symbol',
-      source: id,
 
-      layout: {
-        'icon-image': id,
-        'icon-anchor': 'bottom',
-        'icon-allow-overlap': true,
-        visibility: active[i] ? 'visible' : 'none',
-      },
-    })
-    map.on('click', id, (e) => {
-      const selected = e.features?.[0]?.properties?.id
-      if (selected) show(selected)
-    })
-    map.on('mouseenter', id, () => (map.getCanvas().style.cursor = 'pointer'))
-    map.on('mouseleave', id, () => (map.getCanvas().style.cursor = ''))
+  // A single source makes cluster counts follow the active layers. The
+  // directory can also contain multiple venues at the same locality point.
+  for (const category of categories)
+    map.addImage('listing-' + category.id, pin(category), { pixelRatio: 2 })
+  map.addSource('places', {
+    type: 'geojson',
+    data: { type: 'FeatureCollection', features: [] },
+    cluster: true,
+    clusterRadius: 30,
+    clusterMaxZoom: 17,
   })
+  map.addLayer({
+    id: 'place-pins',
+    type: 'symbol',
+    source: 'places',
+    filter: ['!', ['has', 'point_count']],
+    layout: {
+      'icon-image': ['concat', 'listing-', ['get', 'layer']],
+      'icon-anchor': 'bottom',
+      'icon-size': ['interpolate', ['linear'], ['zoom'], 9, 0.68, 11, 0.8, 14, 1],
+      'icon-allow-overlap': true,
+      'icon-ignore-placement': true,
+    },
+  })
+  map.addLayer({
+    id: 'place-groups',
+    type: 'circle',
+    source: 'places',
+    filter: ['has', 'point_count'],
+    paint: {
+      'circle-radius': 14,
+      'circle-color': '#315c48',
+      'circle-stroke-width': 2.5,
+      'circle-stroke-color': '#fff8e7',
+      'circle-translate': [0, -13],
+    },
+  })
+  map.addLayer({
+    id: 'place-counts',
+    type: 'symbol',
+    source: 'places',
+    filter: ['has', 'point_count'],
+    layout: {
+      'text-field': ['get', 'point_count_abbreviated'],
+      'text-font': ['Noto Sans Bold'],
+      'text-size': 14,
+      'text-allow-overlap': true,
+      'text-ignore-placement': true,
+    },
+    paint: { 'text-color': '#fff8e7', 'text-translate': [0, -13] },
+  })
+  const targets = ['place-groups', 'place-pins']
+  map.on('click', targets, async (e) => {
+    const hit = e.features?.[0]
+    if (!hit || hit.geometry.type !== 'Point') return
+    const id = hit.properties.id
+    if (id) {
+      show([id])
+      return
+    }
+    const source = map.getSource('places') as GeoJSONSource
+    const index = hit.properties.cluster_id
+    try {
+      const [leaves, zoom] = await Promise.all([
+        source.getClusterLeaves(index, hit.properties.point_count, 0),
+        source.getClusterExpansionZoom(index),
+      ])
+      show(leaves.map((l) => l.properties?.id))
+      // Co-located records stay selectable in the panel even at full zoom.
+      map.easeTo({
+        center: hit.geometry.coordinates as [number, number],
+        zoom: Math.min(zoom, 15),
+        offset: mapOffset(),
+        duration: 650,
+      })
+    } catch {
+      // Filters may replace the source while the worker resolves a cluster.
+      if (map.getSource('places')) map.easeTo({ center: e.lngLat, zoom: map.getZoom() + 1 })
+    }
+  })
+  map.on('mouseenter', targets, () => (map.getCanvas().style.cursor = 'pointer'))
+  map.on('mouseleave', targets, () => (map.getCanvas().style.cursor = ''))
 }
+
+export const mapOffset = (): [number, number] =>
+  innerWidth > 740 ? [165, 15] : [0, Math.min(145, innerHeight * 0.18)]
+
 export function updatePins(map: Map, pins: MapItem[]) {
-  for (const layer of categories) {
-    const source = map.getSource('listing-' + layer.id) as GeoJSONSource | undefined
-    source?.setData({
-      type: 'FeatureCollection',
-      features: pins
-        .filter((p) => p.layer === layer.id)
-        .map((p) => ({
-          type: 'Feature',
-          properties: { id: p.id },
-          geometry: { type: 'Point', coordinates: p.point },
-        })),
-    })
-  }
+  const source = map.getSource('places') as GeoJSONSource | undefined
+  source?.setData({
+    type: 'FeatureCollection',
+    features: pins.map(({ id, point, layer }) => ({
+      type: 'Feature',
+      properties: { id, layer },
+      geometry: { type: 'Point', coordinates: point },
+    })),
+  })
 }
