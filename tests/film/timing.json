@@ -1,0 +1,165 @@
+{
+  "fps": 15,
+  "segments": {
+    "plate": {
+      "duration": 106,
+      "starts": [
+        0,
+        55
+      ]
+    },
+    "room": {
+      "duration": 122,
+      "starts": [
+        0,
+        66
+      ]
+    },
+    "park": {
+      "duration": 117,
+      "starts": [
+        0,
+        66
+      ]
+    },
+    "kitchen": {
+      "duration": 142,
+      "starts": [
+        0,
+        66,
+        108
+      ]
+    },
+    "title": {
+      "duration": 105,
+      "starts": [
+        0,
+        42
+      ]
+    },
+    "enter": {
+      "duration": 84,
+      "starts": [
+        0
+      ]
+    },
+    "profile": {
+      "duration": 124,
+      "starts": [
+        0,
+        82
+      ]
+    },
+    "table": {
+      "duration": 116,
+      "starts": [
+        0,
+        42
+      ]
+    },
+    "request": {
+      "duration": 114,
+      "starts": [
+        0,
+        55
+      ]
+    },
+    "approve": {
+      "duration": 119,
+      "starts": [
+        0,
+        53
+      ]
+    },
+    "buddy": {
+      "duration": 122,
+      "starts": [
+        0,
+        51
+      ]
+    },
+    "play": {
+      "duration": 112,
+      "starts": [
+        0,
+        69
+      ]
+    },
+    "map": {
+      "duration": 135,
+      "starts": [
+        0,
+        56
+      ]
+    },
+    "report": {
+      "duration": 134,
+      "starts": [
+        0,
+        62
+      ]
+    },
+    "review": {
+      "duration": 120,
+      "starts": [
+        0,
+        67
+      ]
+    },
+    "claim": {
+      "duration": 121,
+      "starts": [
+        0,
+        65
+      ]
+    },
+    "pledge": {
+      "duration": 101,
+      "starts": [
+        0,
+        51
+      ]
+    },
+    "resolve": {
+      "duration": 107,
+      "starts": [
+        0,
+        54
+      ]
+    },
+    "bowl": {
+      "duration": 72,
+      "starts": [
+        0
+      ]
+    },
+    "arrive": {
+      "duration": 120,
+      "starts": [
+        0,
+        68
+      ]
+    },
+    "friends": {
+      "duration": 92,
+      "starts": [
+        0,
+        42
+      ]
+    },
+    "extra": {
+      "duration": 87,
+      "starts": [
+        0,
+        56
+      ]
+    },
+    "end": {
+      "duration": 131,
+      "starts": [
+        0,
+        62
+      ]
+    }
+  }
+}

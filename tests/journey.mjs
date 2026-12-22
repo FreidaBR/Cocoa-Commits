@@ -261,7 +261,7 @@ try {
         'veryfast',
         '-movflags',
         '+faststart',
-        'Christmas-Commons-demo.mp4',
+        dir + '/journey.mp4',
       ],
       { stdio: 'inherit' },
     )

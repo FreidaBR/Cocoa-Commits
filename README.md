@@ -4,11 +4,13 @@
 
 The Christmas Commons is a community pilot for adults in Bengaluru. Walk through a winter village to find a seat at a Christmas dinner, meet a celebration buddy, or help a volunteer get food and shelter to a street animal.
 
-[Watch the 84-second walkthrough](Christmas-Commons-demo.mp4) · [Run the showcase](#run-the-showcase) · [Explore the rooms](#explore-the-rooms) · [See the test results](VERIFICATION.md)
+[Watch One Extra Plate · 2 min 54 sec](Christmas-Commons-demo.mp4) · [Run the showcase](#run-the-showcase) · [Explore the rooms](#explore-the-rooms) · [See the test results](VERIFICATION.md)
 
 [![The interactive 3D village with eight buildings around a decorated Christmas tree](docs/village.jpg)](Christmas-Commons-demo.mp4)
 
-The village is built in code with Three.js. A separate Bengaluru map shows public gatherings, churches and welfare resources. Private venues and animal reports stay off the map.
+**One Extra Plate** follows Asha through her first Christmas away from home. Three streets away, a kitchen has five empty seats. How do they find each other? The film starts with their story, then follows a seat request and an animal-care report through the working app. The demonstration starts at **0:39**. The film uses fictional accounts and includes narration, captions and a [transcript with chapter times](docs/one-extra-plate.md).
+
+The village is built in code with Three.js. The Bengaluru map opens with 32 public places across five layers, plus any eligible public listings. Search by name or locality, click a numbered group to see nearby places, or open **Layers** to browse the list. Each directory entry links to a source. Check the latest programme, opening hours or stock with the organisation before visiting. Private venues and animal reports stay off the map.
 
 ## Run the showcase
 
@@ -80,7 +82,7 @@ npm run review       # Organizer approval and meeting privacy
 npm run mobile       # Touch controls, games and speech fallback
 ```
 
-The browser tests use Playwright with installed Google Chrome and isolated databases. To regenerate the captioned walkthrough, install FFmpeg and run `npm run demo`.
+The browser tests use Playwright with installed Google Chrome and isolated databases. To rebuild the [narrated film](docs/operations.md#rebuild-the-film), install FFmpeg and run `npm run demo`.
 
 ## How it works
 

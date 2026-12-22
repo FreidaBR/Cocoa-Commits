@@ -51,7 +51,7 @@ Open cases and unresolved concerns remain available for review. Account deletion
 
 [MapLibre GL JS](https://maplibre.org/) uses the [OpenFreeMap Liberty style](https://openfreemap.org/quick_start/) and [OpenMapTiles](https://openmaptiles.org/) data from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Keep attribution visible. The 374 locality points in `src/map/areas.ts` were derived from place tiles at zooms 11 and 12 and are available under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/). MG Road is an additional approximate camera shortcut. Buildings and heights vary by source coverage. When tiles fail, the city view offers an offline locality plot. The application still needs its API for records.
 
-Reference links used in the app include [St. Mark’s Cathedral](https://saintmarks.in/our_church), [CUPA](https://cupabangalore.org/contact-cupa/) and [India’s emergency response system](https://www.mha.gov.in/emergency-response-support-system-erss). Recheck contact details and Christmas schedules with the organizations before use.
+The [map directory](../src/map/mapDirectory.ts) lists public references separately from time-sensitive events and inventory. Reference links used in the app include [St. Mark’s Cathedral](https://saintmarks.in/our_church), [CUPA](https://cupabangalore.org/contact-cupa/) and [India’s emergency response system](https://www.mha.gov.in/emergency-response-support-system-erss). Recheck contact details and Christmas schedules with the organizations before use.
 
 ## Run the full test suite
 
@@ -64,7 +64,7 @@ npm run mobile
 npm run demo
 ```
 
-The first command runs local API and policy tests. Browser checks use installed Google Chrome through Playwright. Journey, review and mobile tests start their own temporary production servers. The Advent walkthrough runs only on unlocked days. `npm run demo` additionally requires FFmpeg on PATH and recreates the silent, captioned MP4 from actual browser screenshots of the connected test. All fictional accounts, listings and transactions in it are isolated. The video contains no recorded speech or microphone input.
+The first command runs local API and policy tests. Browser checks use installed Google Chrome through Playwright. Journey, review and mobile tests start their own temporary production servers. The Advent walkthrough runs only on unlocked days.
 
 For independent checks against an already running production server use a separate terminal. The live map test requires network access.
 
@@ -77,3 +77,15 @@ node tests/tablet.mjs
 ```
 
 The default browser target without `BASE_URL` is the development server on 5192. Local test screenshots are written to the ignored `.test/` directory.
+
+## Rebuild the film
+
+After `npm ci`, install Google Chrome and FFmpeg with H.264 support. Put FFmpeg on PATH and run `npm run demo` from the project root. Allow access to the map tiles while recording. The command replaces `Christmas-Commons-demo.mp4` when encoding succeeds.
+
+1. The [recording script](../tests/film/capture.mjs) builds on the showcase fixture. It records the app in Chrome using isolated accounts and an in-memory database. The host, dinner, animal reports, pledge and check-in are fictional. The directory and map tiles are real.
+2. The [story scenes](../tests/film/scenes.js) animate the village models in Three.js. The [renderer](../tests/film/render.js) combines those scenes with the app recording, cursor cues and the [caption transcript](../tests/film/story.json).
+3. FFmpeg adds chapters and the included soundtrack. The narration uses the `af_heart` voice from [Kokoro](https://huggingface.co/hexgrad/Kokoro-82M) over an original instrumental score. Rebuilding uses the local mix. No microphone, voice model or speech API is required.
+
+Run `node tests/film/verify.mjs` with FFmpeg and FFprobe on PATH to check chapter times, caption pacing, the transcript, and full audio/video decoding.
+
+To inspect an existing capture, run `node tests/film/make.mjs --proof` for two preview frames per scene. Run `node tests/film/make.mjs` to render again. Both commands read temporary frames from `.test/film/`. If the spoken script changes, update the audio mix, caption text and frame timings together.
