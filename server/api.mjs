@@ -180,7 +180,13 @@ export function api(s, { weather = weatherService(), origin = process.env.PUBLIC
     const key = sessionKey(req)
     const path = req.url.split('?')[0]
     const ip = req.socket.remoteAddress
-    const secure = origin?.startsWith('https:') ? '; Secure' : ''
+    const forwardedProtocol = req.headers['x-forwarded-proto']
+    const protocol =
+      typeof forwardedProtocol === 'string'
+        ? forwardedProtocol.split(',')[0].trim()
+        : 'http'
+    const requestOrigin = origin || `${protocol}://${req.headers.host}`
+    const secure = requestOrigin.startsWith('https:') ? '; Secure' : ''
     const setCookie = (token) =>
       res.setHeader(
         'Set-Cookie',
@@ -209,7 +215,7 @@ export function api(s, { weather = weatherService(), origin = process.env.PUBLIC
     check(req.method === 'POST' && path.startsWith('/api/'), 'Unknown route.', 404)
     check(
       req.headers['x-commons'] === '1' &&
-        (!req.headers.origin || req.headers.origin === (origin || 'http://' + req.headers.host)),
+        (!req.headers.origin || req.headers.origin === requestOrigin),
       'Cross-origin request denied.',
     )
     const action = path.slice(5)

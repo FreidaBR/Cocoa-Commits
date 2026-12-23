@@ -7,14 +7,19 @@ import { storage } from './store.mjs'
 import { api } from './api.mjs'
 const dev = process.argv.includes('--dev')
 const port = Number(process.env.PORT || (dev ? 5192 : 4192))
-const host = process.env.HOST || '127.0.0.1'
+const vercelServer = process.env.COMMONS_VERCEL_SERVER === '1'
+const host = process.env.HOST || (vercelServer ? '0.0.0.0' : '127.0.0.1')
 if (
   !['localhost', '127.0.0.1', '::1'].includes(host) &&
-  !process.env.PUBLIC_ORIGIN?.startsWith('https://')
+  !process.env.PUBLIC_ORIGIN?.startsWith('https://') &&
+  !vercelServer
 )
   throw Error('Set PUBLIC_ORIGIN to the public HTTPS origin behind your reverse proxy.')
 export const store = storage()
-const handler = api(store)
+const handler = api(
+  store,
+  vercelServer && !process.env.PUBLIC_ORIGIN ? { origin: null } : undefined,
+)
 prune(store)
 const daily = setInterval(() => {
   try {
