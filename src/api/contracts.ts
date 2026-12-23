@@ -155,6 +155,7 @@ interface Door extends Entry {
 }
 export interface State {
   me: Member | null
+  features: { pipAI: boolean }
   events: Gathering[]
   cases: Animal[]
   resources: Resource[]

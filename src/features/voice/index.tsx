@@ -2,6 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { Languages, Mic } from 'lucide-react'
 import { useCommons } from '../../api/Commons'
 import { languages, locales, phrases, interpret } from './data'
+import { searchFromPipPlan, type PipMatch, type PipPlan } from './ai'
 interface Recognition {
   lang: string
   start: () => void
@@ -20,8 +21,19 @@ export default function Voice() {
     [input, type] = useState(''),
     [listening, listen] = useState(false),
     [sound, speak] = useState(false),
+    [useAI, chooseAI] = useState(false),
+    [thinking, think] = useState(false),
     [note, notify] = useState(''),
-    [chat, send] = useState<Array<{ q: string; response: string; route: string; name: string }>>([])
+    [chat, send] = useState<
+      Array<{
+        q: string
+        response: string
+        route: string
+        name: string
+        note?: string
+        items?: PipMatch[]
+      }>
+    >([])
   const audible = useRef(false)
   const mic = useRef<Recognition | null>(null)
   useEffect(
@@ -31,10 +43,47 @@ export default function Voice() {
     },
     [],
   )
-  function ask(q: string) {
-    if (!q.trim()) return
+  async function ask(q: string) {
+    if (thinking) return
+    if (!q.trim()) {
+      notify('Type a question first.')
+      return
+    }
     notify('')
-    const answer = interpret(q, i, s)
+    let answer: {
+      response: string
+      route: string
+      name: string
+      note?: string
+      items?: PipMatch[]
+    }
+    if (useAI) {
+      think(true)
+      try {
+        const response = await fetch('/api/pip', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-Commons': '1' },
+          body: JSON.stringify({
+            question: q,
+            language: ['English', 'Hindi', 'Kannada'][i],
+            consent: true,
+          }),
+          signal: AbortSignal.timeout(20000),
+        })
+        const data = await response.json().catch(() => ({}))
+        if (!response.ok) throw Error(data.error || 'AI search is temporarily unavailable.')
+        const result = searchFromPipPlan(data as PipPlan, s)
+        answer = result || {
+          ...interpret(q, i, s),
+          note: 'AI Pip searches gatherings. I used the built-in Pip for this request.',
+        }
+      } catch (error) {
+        notify((error as Error).message || 'AI search is temporarily unavailable. Try again.')
+        return
+      } finally {
+        think(false)
+      }
+    } else answer = interpret(q, i, s)
     send((old) => [...old.slice(-2), { ...answer, q }])
     type('')
     if (audible.current) {
@@ -135,7 +184,24 @@ export default function Voice() {
               <b>Pip</b>
               {m.response}
             </p>
-            {m.route && (
+            {m.note && <small>{m.note}</small>}
+            {m.items?.map((item) => (
+              <div className="pip-result" key={item.id}>
+                <a className="text" href={'#table?event=' + encodeURIComponent(item.id)}>
+                  {item.title} {'→'}
+                </a>
+                <small>
+                  {item.kind} · {item.area} ·{' '}
+                  {new Date(item.when).toLocaleString(locales[i], { timeZone: 'Asia/Kolkata' })} ·{' '}
+                  {item.price === 0 ? 'Free' : '₹' + item.price}
+                </small>
+                <small>
+                  {item.available ? `${item.available} seats left` : 'Waitlist available'}
+                </small>
+                <small>Why it matched: {item.reasons.join(' · ')}</small>
+              </div>
+            ))}
+            {m.route && (!m.items || !m.items.length) && (
               <a className="text" href={'#' + m.route}>
                 {m.name} →
               </a>
@@ -147,21 +213,23 @@ export default function Voice() {
         className="form"
         onSubmit={(e) => {
           e.preventDefault()
-          ask(input)
+          void ask(input)
         }}
       >
         <input
           aria-label="Ask Pip"
           placeholder={phrases[0][i]}
           maxLength={180}
+          required
+          disabled={thinking}
           value={input}
           onChange={(e) => type(e.target.value)}
         />
         <div className="actions">
-          <button className="primary" type="submit">
+          <button className="primary" type="submit" disabled={thinking}>
             {['Ask', 'पूछें', 'ಕೇಳಿ'][i]}
           </button>
-          <button className="text" type="button" onClick={microphone}>
+          <button className="text" type="button" onClick={microphone} disabled={thinking}>
             <Mic />
             {listening ? 'Stop' : 'Speak'}
           </button>
@@ -178,13 +246,28 @@ export default function Voice() {
           </button>
         </div>
       </form>
+      {thinking && <small role="status">Understanding your request…</small>}
       <div className="actions">
         {phrases.map((p) => (
-          <button className="text" key={p[0]} onClick={() => ask(p[i])}>
+          <button className="text" key={p[0]} onClick={() => void ask(p[i])} disabled={thinking}>
             {p[i]}
           </button>
         ))}
       </div>
+      <label className="tick">
+        <input
+          type="checkbox"
+          checked={useAI}
+          disabled={!s.features.pipAI || thinking || listening}
+          onChange={(e) => chooseAI(e.target.checked)}
+        />
+        Use AI to understand gathering requests
+      </label>
+      <small>
+        {s.features.pipAI
+          ? 'When enabled, your question and selected language are sent to OpenAI for search filters. The Commons does not save the question or send your profile or listings. Avoid personal details.'
+          : 'AI search is not enabled on this server. Pip’s built-in search is still available.'}
+      </small>
       {note && <small role="status">{note}</small>}
       <small>
         Voice is optional. Your browser may send speech to its provider. The Commons stores no

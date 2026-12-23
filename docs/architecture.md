@@ -70,3 +70,11 @@ The server flags similar reports within a configurable time and distance window.
 [Pip](../src/features/voice/) maps English, Hindi and Kannada phrases to navigation and search actions. Responses use translated templates and the records available to the current session. Event names stay as submitted. Booking, sharing and reporting still require confirmation in the relevant room.
 
 Speech recognition and read-aloud are optional browser features. The browser may send speech to its provider. The Commons stores no audio. Text commands and regular navigation remain available when a microphone or voice pack is unavailable.
+
+## Optional AI-assisted gathering search
+
+Pip’s AI mode is shown only when the Node server has `OPENAI_API_KEY` configured. A user must turn it on before submitting a question. The browser sends the question and selected interface language to the same-origin API; the Commons does not write the question to SQLite or send profile, event, or animal-case data to the model.
+
+The server calls the OpenAI Responses API with structured output and `store: false`. It validates the returned plan with Zod. The plan contains only a gathering intent and filters such as area, budget, language, diet, time and accessibility. The client applies those filters to the published gathering records already visible in its state and shows why each result matched. No model-generated event details are displayed, and the model cannot approve a host, reserve a seat, or make safety or animal-care decisions. AI requests are rate-limited to 12 per minute per client IP.
+
+Set `OPENAI_MODEL` to override the default `gpt-6-luna`. If the key is absent, regular rule-based Pip remains available and the AI control is disabled.

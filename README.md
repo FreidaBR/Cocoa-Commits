@@ -4,17 +4,29 @@
 
 The Christmas Commons is a community pilot for adults in Bengaluru. Walk through a winter village to find a seat at a Christmas dinner, meet a celebration buddy, or help a volunteer get food and shelter to a street animal.
 
+## Problem and intended impact
+
+People spending the holidays away from family can struggle to find welcoming gatherings, while local hosts and animal-care volunteers coordinate through disconnected channels. The Commons brings reviewed public listings, accessible search, opt-in buddy groups and volunteer coordination into one place. Its intended impact is to make it easier to find a suitable gathering and to connect community animal-care needs with volunteers. This is a prototype; it has not yet measured real-world outcomes.
+
+## Project story
+
+The project was inspired by a simple question: could a welcoming holiday village help people find company and make community animal-care coordination easier? Building it taught us that discovery is only one part of the problem; consent, reliable listings, privacy and clear handoffs between participants, hosts and volunteers matter just as much. The app combines a Three.js village, React and TypeScript rooms, a Node API with SQLite, and a Bengaluru directory built with MapLibre and OpenFreeMap. The hardest work was connecting multi-role flows while protecting private details and preventing conflicts such as two people taking the last dinner seat. Pip’s optional AI search was added to understand everyday wording while keeping listing matching and consequential actions in the app’s own rules.
+
 [Watch One Extra Plate · 2 min 54 sec](Christmas-Commons-demo.mp4) · [Run the showcase](#run-the-showcase) · [Explore the rooms](#explore-the-rooms) · [See the test results](VERIFICATION.md)
 
 [![The interactive 3D village with eight buildings around a decorated Christmas tree](docs/village.jpg)](Christmas-Commons-demo.mp4)
 
 **One Extra Plate** follows Asha through her first Christmas away from home. Three streets away, a kitchen has five empty seats. How do they find each other? The film starts with their story, then follows a seat request and an animal-care report through the working app. The demonstration starts at **0:39**. The film uses fictional accounts and includes narration, captions and a [transcript with chapter times](docs/one-extra-plate.md).
 
+The film predates Pip’s AI search and does not show it. To demonstrate AI, run the showcase with a server-side API key and use the AI search steps below.
+
 The village is built in code with Three.js. The Bengaluru map opens with 32 public places across five layers, plus any eligible public listings. Search by name or locality, click a numbered group to see nearby places, or open **Layers** to browse the list. Each directory entry links to a source. Check the latest programme, opening hours or stock with the organisation before visiting. Private venues and animal reports stay off the map.
 
 ## Run the showcase
 
-Use **Node.js 22.18 or later on the 22.x line** and npm. No cloud account or API keys are needed for the local showcase.
+Use **Node.js 22.18 or later on the 22.x line** and npm. The standard local showcase needs no cloud account or API key. Optional AI-assisted Pip search needs a server-side `OPENAI_API_KEY` and sends a question to OpenAI only after the user opts in.
+
+For local AI mode, copy `.env.example` to `.env.local`, add your key to `OPENAI_API_KEY`, then restart the server. `.env.local` is ignored by Git.
 
 ```sh
 git clone https://github.com/FreidaBR/Cocoa-Commits.git
@@ -62,6 +74,8 @@ Click a building, tap a path to walk, or move with **WASD**. The **Village guide
 | Elf’s Cottage | Ask Pip by text or voice in English, Hindi or Kannada. Try “Find a free dinner.” |
 | Town Hall | Submit organizer evidence, approve invitations, check in with a trusted contact or report a concern. |
 
+In Elf’s Cottage, turn on **Use AI to understand gathering requests** to try Pip’s optional model-assisted search. It uses the GPT-6 Luna model through the OpenAI Responses API with strict structured output. The model converts a natural-language request into bounded filters; local app code then matches those filters against published Commons listings. For example, “Find a free vegetarian dinner in Jayanagar this evening” can become filters for a free, vegetarian dinner in Jayanagar in the evening. Pip shows only matching app listings, never events invented by the model.
+
 ## Develop and test
 
 After `npm ci`, choose the mode that fits your task.
@@ -87,6 +101,8 @@ The browser tests use Playwright with installed Google Chrome and isolated datab
 ## How it works
 
 React and TypeScript render the rooms. A same-origin Node API checks permissions and stores accounts, events, reports and private attachments in SQLite. Transactions protect the last seat at a dinner and the primary assignment on an animal case. Serve the app with its Node process so these features remain available.
+
+Pip has an optional AI mode for natural-language gathering searches. With user consent, the server sends only the question and selected interface language to the GPT-6 Luna model through the OpenAI Responses API. Strict JSON Schema output is validated on the server, then local TypeScript matching filters the published Commons listings already visible to the user. The model never receives profile data or event records, and it does not make booking, safety or animal-care decisions. The request sets `store: false`. Leave AI mode off to use Pip’s built-in search. See the [architecture guide](docs/architecture.md#optional-ai-assisted-gathering-search) for the data flow and configuration.
 
 MapLibre loads [OpenFreeMap](https://openfreemap.org/) tiles from [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). [Open-Meteo](https://open-meteo.com/) supplies Bengaluru weather for animal triage. Locality search remains available if tiles fail. Pip’s speech support depends on the browser and installed voices. Text commands remain available.
 

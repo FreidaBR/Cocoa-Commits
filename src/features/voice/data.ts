@@ -44,6 +44,20 @@ const routes = [
 export function interpret(input: string, i: number, s: State) {
   const q = input.toLowerCase(),
     match = routes.find(([pattern]) => pattern.test(q))
+  if (
+    /^(?:hi|hello|hey|how are you(?: doing)?|how's it going|what's up|good morning|good evening|namaste|नमस्ते|ನಮಸ್ಕಾರ)[.!?,\s]*$/u.test(
+      q.trim(),
+    )
+  )
+    return {
+      response: [
+        "I'm here and ready to help. Ask me to find a dinner, check church services or explore the village.",
+        'मैं मदद के लिए यहाँ हूँ। मुफ्त भोजन, चर्च सेवाओं या पशु सहायता के बारे में पूछें।',
+        'ನಾನು ಸಹಾಯಕ್ಕೆ ಇಲ್ಲಿದ್ದೇನೆ. ಉಚಿತ ಊಟ, ಚರ್ಚ್ ಸೇವೆಗಳು ಅಥವಾ ಪ್ರಾಣಿಗಳ ಆರೈಕೆಯ ಬಗ್ಗೆ ಕೇಳಿ.',
+      ][i],
+      route: '',
+      name: '',
+    }
   if (!match)
     return {
       response: [

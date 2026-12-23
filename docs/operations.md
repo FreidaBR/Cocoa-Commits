@@ -26,6 +26,8 @@ Run one Node process on a trusted host, serve the application at the domain root
 | `COMMONS_DB` | `~/.christmas-commons/pilot.db`. Use the same absolute file path for the server and moderator CLI. |
 | `HOST`, `PORT` | `127.0.0.1`, 4192 for production or 5192 for development. |
 | `PUBLIC_ORIGIN` | Set to the exact HTTPS site origin without a trailing slash behind a proxy. Required for non-loopback binding. Enables secure cookies. |
+| `OPENAI_API_KEY` | Optional server-only key for Pip’s consent-based AI gathering search. Store it as a secret; never use a `VITE_` prefix or commit it. |
+| `OPENAI_MODEL` | Optional model ID for Pip’s AI search. Defaults to `gpt-6-luna`. |
 | `DUPLICATE_KM`, `DUPLICATE_HOURS` | Default 2 km and 24 hours. Use finite positive numbers. |
 
 Enforce request-size and per-client abuse limits at the reverse proxy. The built-in limiter sees the direct peer IP. Do not expose the Vite development server. Allow outbound access to the weather provider and browser access to the map provider. Check licensing, provider limits, moderation staffing, accessibility, privacy obligations, safety procedures and referral accuracy before real-world launch. Pilot authentication uses adult self-declaration and passwords with no email recovery. The service reads a per-user state projection and computes groups and duplicate candidates on demand. Larger installations need pagination, indexed geospatial queries and load testing before scaling beyond one instance.

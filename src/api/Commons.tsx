@@ -10,6 +10,7 @@ import {
 import type { Payload, State } from './contracts'
 const blank: State = {
   me: null,
+  features: { pipAI: false },
   events: [],
   cases: [],
   resources: [],

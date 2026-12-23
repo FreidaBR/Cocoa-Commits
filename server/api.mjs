@@ -8,6 +8,7 @@ import { booking, eventView } from './events.mjs'
 import { animals, animalView } from './animals.mjs'
 import { community, communityView } from './community.mjs'
 import { weatherService } from './weather.mjs'
+import { interpretPip, pipAIAvailable } from './pip.mjs'
 const derive = promisify(scrypt)
 const digest = (s) => createHash('sha256').update(s).digest('hex')
 const sessionKey = (req) =>
@@ -148,6 +149,7 @@ export function api(s, { weather = weatherService(), origin = process.env.PUBLIC
       me: u,
       events: eventView(s, u),
       weather: w,
+      features: { pipAI: pipAIAvailable() },
       ...animalView(s, u, w),
       ...(u ? communityView(s, u) : {}),
       metrics: u?.admin ? metrics(s) : undefined,
@@ -246,6 +248,10 @@ export function api(s, { weather = weatherService(), origin = process.env.PUBLIC
       })
       setCookie(token)
       return { ok: true }
+    }
+    if (action === 'pip') {
+      rate('pip:' + ip, 12)
+      return interpretPip(b)
     }
     if (action === 'logout') {
       db.prepare('DELETE FROM sessions WHERE key=?').run(key)
