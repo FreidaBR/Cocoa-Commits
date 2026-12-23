@@ -32,7 +32,7 @@ Run one Node process on a trusted host, serve the application at the domain root
 
 ### Vercel demo deployment
 
-The root [`server.ts`](../server.ts) entry point runs the same Node API and static Vite build on Vercel. `vercel.json` selects the Node server preset, builds the frontend and includes `dist/` with the server. Vercel supplies `PORT`; the entry point binds to `0.0.0.0` and stores SQLite at `/tmp/christmas-commons.sqlite` unless `COMMONS_DB` overrides it. The API derives the HTTPS origin from the forwarded request when `PUBLIC_ORIGIN` is unset.
+The root [`server.ts`](../server.ts) entry point runs the same Node API on Vercel. `vercel.json` selects the Node server preset, and `npm run vercel-build` builds the frontend then copies it into `public/` for Vercel's static delivery. Vercel supplies `PORT`; the entry point binds to `0.0.0.0` and stores SQLite at `/tmp/christmas-commons.sqlite` unless `COMMONS_DB` overrides it. The API derives the HTTPS origin from the forwarded request when `PUBLIC_ORIGIN` is unset.
 
 Vercel's temporary filesystem is not a durable database. SQLite records can disappear when an instance restarts and can differ between instances. This configuration is for fictional demo activity only; do not collect real profiles, private addresses, reports, photos or other participant data. A public pilot needs a persistent database and a storage adapter designed for it.
 

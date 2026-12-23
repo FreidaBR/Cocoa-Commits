@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --env-file-if-exists=.env.local --experimental-strip-types --use-system-ca server/start.mjs --dev",
     "build": "tsc --noEmit && vite build",
+    "vercel-build": "npm run build && node scripts/vercel-assets.mjs",
     "preview": "npm start",
     "showcase": "node --env-file-if-exists=.env.local --use-system-ca --experimental-strip-types tests/showcase.mjs",
     "mobile": "node --use-system-ca --experimental-strip-types tests/mobile.mjs",

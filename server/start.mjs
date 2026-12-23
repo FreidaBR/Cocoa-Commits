@@ -29,7 +29,7 @@ const daily = setInterval(() => {
   }
 }, 86400000)
 daily.unref()
-const base = fileURLToPath(new URL('../dist/', import.meta.url))
+const base = fileURLToPath(new URL(vercelServer ? '../public/' : '../dist/', import.meta.url))
 const types = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css',

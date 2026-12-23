@@ -40,7 +40,7 @@ Open the **URL printed in the terminal**. The showcase chooses a free port and p
 
 ## Deploy a Vercel demo
 
-The root `server.ts` entry point lets Vercel run the Node API and the built Vite assets from the same origin. The Vercel configuration builds with `npm run build` and includes `dist/` in the server deployment. Add `OPENAI_API_KEY` as a server-side Vercel environment variable; `OPENAI_MODEL` is optional and defaults to `gpt-6-luna`.
+The root `server.ts` entry point lets Vercel run the Node API, while the Vercel build copies the Vite output into `public/` for static delivery from the same origin. Add `OPENAI_API_KEY` as a server-side Vercel environment variable; `OPENAI_MODEL` is optional and defaults to `gpt-6-luna`.
 
 This Vercel setup stores SQLite in `/tmp`, which is temporary and local to a running instance. Data may reset after an instance restarts and may not be shared between instances. Use it only for a demo with fictional information. Durable participant data requires migrating the SQLite storage to an external database before public use.
 

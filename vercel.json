@@ -2,11 +2,6 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "npm ci",
-  "buildCommand": "npm run build",
-  "outputDirectory": null,
-  "functions": {
-    "server.ts": {
-      "includeFiles": "dist/**"
-    }
-  }
+  "buildCommand": "npm run vercel-build",
+  "outputDirectory": null
 }
